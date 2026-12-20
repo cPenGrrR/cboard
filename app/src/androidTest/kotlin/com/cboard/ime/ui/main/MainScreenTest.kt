@@ -4,7 +4,7 @@
 // Cboard：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
 // 授权全文见仓库根目录 LICENSE。
 
-package com.wime.ime.ui.main
+package com.cboard.ime.ui.main
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -13,7 +13,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** UI tests for [com.wime.ime.ui.main.MainScreen]. */
+/** UI tests for [com.cboard.ime.ui.main.MainScreen]. */
 class MainScreenTest {
 
   @get:Rule val composeTestRule = createAndroidComposeRule<ComponentActivity>()

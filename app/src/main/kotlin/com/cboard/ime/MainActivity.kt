@@ -4,7 +4,7 @@
 // Cboard：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
 // 授权全文见仓库根目录 LICENSE。
 
-package com.wime.ime
+package com.cboard.ime
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import com.wime.ime.ui.theme.CboardTheme
+import com.cboard.ime.ui.theme.CboardTheme
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {

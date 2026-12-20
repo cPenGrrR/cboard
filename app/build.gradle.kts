@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-  namespace = "com.wime.ime"
+  namespace = "com.cboard.ime"
   // Android 17 小版本平台：platforms/android-37.2
   compileSdk {
     version = release(37) {
@@ -16,7 +16,7 @@ android {
   }
   buildToolsVersion = "37.0.0"
   defaultConfig {
-    applicationId = "com.wime.ime"
+    applicationId = "com.cboard.ime"
     minSdk = 33
     targetSdk = 37
     versionCode = 1

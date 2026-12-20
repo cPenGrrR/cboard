@@ -4,12 +4,12 @@
 // Cboard：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
 // 授权全文见仓库根目录 LICENSE。
 
-package com.wime.ime.ui.main
+package com.cboard.ime.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wime.ime.data.DataRepository
-import com.wime.ime.ui.main.MainScreenUiState.Success
+import com.cboard.ime.data.DataRepository
+import com.cboard.ime.ui.main.MainScreenUiState.Success
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch

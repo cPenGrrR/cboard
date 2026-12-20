@@ -4,7 +4,7 @@ Android 上的简体中文拼音输入法，全离线，基于 librime 引擎与
 
 ## 当前状态
 
-M0（环境与合规基线）收尾中。工具链入口为 Android CLI（已装 1.1.17205650），本机已装 CMake 4.5.2；SDK 组件已装齐并验证（build-tools 37.0.0、NDK 30.0.16248370、SDK CMake 4.1.2、平台 37.0 与 37.2、系统镜像）。Gradle 工程骨架已建（包名 `com.wime.ime`、应用名 Cboard），构建栈为 AGP 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00、build-tools 37.0.0；`.\gradlew :app:assembleDebug` 与单元测试已通过。剩余：CI、第三方版本锁文件、许可清单核对。已确认的技术路线见 [项目计划](docs/PROJECT_PLAN.md)，固定的第三方版本见 [版本固定清单](docs/VERSIONS.md)。
+M0（环境与合规基线）收尾中。工具链入口为 Android CLI（已装 1.1.17205650），本机已装 CMake 4.5.2；SDK 组件已装齐并验证（build-tools 37.0.0、NDK 30.0.16248370、SDK CMake 4.1.2、平台 37.0 与 37.2、系统镜像）。Gradle 工程骨架已建（包名 `com.cboard.ime`、应用名 Cboard），构建栈为 AGP 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00、build-tools 37.0.0；`.\gradlew :app:assembleDebug` 与单元测试已通过。剩余：CI、第三方版本锁文件、许可清单核对。已确认的技术路线见 [项目计划](docs/PROJECT_PLAN.md)，固定的第三方版本见 [版本固定清单](docs/VERSIONS.md)。
 
 ## 目录
 

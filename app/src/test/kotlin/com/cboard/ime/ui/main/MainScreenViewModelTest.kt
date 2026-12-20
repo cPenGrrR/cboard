@@ -4,9 +4,9 @@
 // Cboard：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
 // 授权全文见仓库根目录 LICENSE。
 
-package com.wime.ime.ui.main
+package com.cboard.ime.ui.main
 
-import com.wime.ime.data.DataRepository
+import com.cboard.ime.data.DataRepository
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first

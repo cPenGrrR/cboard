@@ -4,7 +4,7 @@
 // Cboard：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
 // 授权全文见仓库根目录 LICENSE。
 
-package com.wime.ime.ui.main
+package com.cboard.ime.ui.main
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,9 +29,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import com.wime.ime.R
-import com.wime.ime.data.DefaultDataRepository
-import com.wime.ime.ui.theme.CboardTheme
+import com.cboard.ime.R
+import com.cboard.ime.data.DefaultDataRepository
+import com.cboard.ime.ui.theme.CboardTheme
 
 @Composable
 fun MainScreen(

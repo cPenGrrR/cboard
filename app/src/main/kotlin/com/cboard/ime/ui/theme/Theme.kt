@@ -6,7 +6,7 @@
 //
 // 主题：Material 3 Expressive + Material You 动态取色。
 
-package com.wime.ime.ui.theme
+package com.cboard.ime.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
