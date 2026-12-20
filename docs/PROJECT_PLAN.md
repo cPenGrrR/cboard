@@ -1,9 +1,9 @@
 # Cboard 项目计划
 
-> 版本：v6.6（2026-12-20）
-> 状态：范围与路线已确认，M0 已完成，M1 进行中（原生构建已在本机打通并随 APK 打包；CI 原生构建、完整 JNI 接口与全量数据部署待做）。工具链入口为 Android CLI；平台基线 minSdk 33、compileSdk/targetSdk 37；设计语言为 Material 3 Expressive；支持 Direct Boot。
+> 版本：v6.7（2026-12-20）
+> 状态：范围与路线已确认，M0 已完成，M1 进行中（原生构建已在本机与 CI 打通并随 APK 打包；完整 JNI 接口与全量数据部署待做）。工具链入口为 Android CLI；平台基线 minSdk 33、compileSdk/targetSdk 37；设计语言为 Material 3 Expressive；支持 Direct Boot。
 > 依据：工作目录为空（非 Git 仓库），本计划从零搭建。
-> 变更：v6 并入 Direct Boot 双存储方案与 Material 3 Expressive 设计语言；v6.1 记录 SDK 组件装齐与验证结果；v6.2 记录工程骨架与首次构建结果；v6.3 记录授权口径、版本锁文件与许可核对结果；v6.4 记录项目改名为 Cboard；v6.5 记录包名改为 `com.cboard.ime`；v6.6 记录仓库公开上线、CI 首次实跑通过与第三方子模块落地，见文末变更记录。
+> 变更：v6 并入 Direct Boot 双存储方案与 Material 3 Expressive 设计语言；v6.1 记录 SDK 组件装齐与验证结果；v6.2 记录工程骨架与首次构建结果；v6.3 记录授权口径、版本锁文件与许可核对结果；v6.4 记录项目改名为 Cboard；v6.5 记录包名改为 `com.cboard.ime`；v6.6 记录仓库公开上线、CI 首次实跑通过与第三方子模块落地；v6.7 记录原生构建接入 CI 并实跑通过，见文末变更记录。
 
 ## 1. 目标与范围
 
@@ -175,17 +175,17 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 - SDK 组件（2026-12-20 已装齐并验证）：`build-tools/37.0.0`、`ndk/30.0.16248370`、`cmake/4.1.2`、`platforms/android-37.2`、`platforms/android-37.0`（原坏安装已修复）、`system-images/android-37.0/google_apis_playstore/x86_64`（原坏安装已修复）。`android sdk list` 不再出现 `unknown ->`；aapt2 2.20、NDK clang 21.0.0、SDK CMake 4.1.2 与 ninja 1.12.1 均可用。`apksigner` 仍需 `JAVA_HOME`。compileSdk 小版本写法见第 8 节。
 - JDK：`android` 没有 JDK 管理命令，Gradle 需要 `JAVA_HOME`。Android Studio 自带 JBR 已实测为 OpenJDK 25.0.4.1；AGP 9.5 要求 JDK 17 以上，Gradle 9.9.3 可在 JVM 17–27 上运行，因此直接用 JBR，不必另装 JDK 21。用户级 `JAVA_HOME` 已指向 JBR（已运行的进程不继承，需新开终端或在命令里显式设置），`apksigner` 已验证可用。
 - 环境变量：`JAVA_HOME` 已设（用户级），`platform-tools` 已入用户 PATH；`ANDROID_HOME` / `ANDROID_SDK_ROOT` 仍未设置。CLI 自己能定位 SDK（`android info`），Gradle 侧用 `local.properties` 的 `sdk.dir`；也可以用 `%USERPROFILE%\.androidrc` 固定 `--sdk`。
-- Git 仓库已初始化并有首次提交。Gradle 工程骨架已建：`android create empty-activity` 生成后复制进仓库根，包名 `com.cboard.ime`、应用名 Cboard、minSdk 33；构建栈实测为 AGP 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00、build-tools 37.0.0、`compileSdk { version = release(37) { minorApiLevel = 2 } }`；`.\gradlew :app:assembleDebug` 与 `:app:testDebugUnitTest` 均通过。AGP 9.6.0 尚未发布稳定版（仓库最新为 9.6.0-rc01），故用稳定版 9.5.3，它支持的最高 API 级别为 37。CI 已实跑通过：`.github/workflows/build.yml`（Linux runner 用官方 `install.sh` 装 Android CLI、`android sdk install` 装 SDK、仓库 wrapper 构建与单元测试、上传 APK），运行 #1（2 分 37 秒）与 #2（2 分 12 秒）于 2026-12-20 成功；原生构建与词库预编译在 M1 接入（原生构建已在本机打通，CI 尚未接入）。
+- Git 仓库已初始化并有首次提交。Gradle 工程骨架已建：`android create empty-activity` 生成后复制进仓库根，包名 `com.cboard.ime`、应用名 Cboard、minSdk 33；构建栈实测为 AGP 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00、build-tools 37.0.0、`compileSdk { version = release(37) { minorApiLevel = 2 } }`；`.\gradlew :app:assembleDebug` 与 `:app:testDebugUnitTest` 均通过。AGP 9.6.0 尚未发布稳定版（仓库最新为 9.6.0-rc01），故用稳定版 9.5.3，它支持的最高 API 级别为 37。CI 已实跑通过：`.github/workflows/build.yml`（Linux runner 用官方 `install.sh` 装 Android CLI、`android sdk install` 装 SDK、仓库 wrapper 构建与单元测试、上传 APK），运行 #1（2 分 37 秒）与 #2（2 分 12 秒）于 2026-12-20 成功；原生构建接入后 #3 因 opencc 导出头目录不存在而失败，修复后 #4（4 分 55 秒）通过；词库预编译仍在 M1 待做。
 - 固定第三方版本（已做）：`third_party/versions.lock` 固定 librime（tag `1.19.0`，提交 `49c36d6d1b637962900ac0be4e9fc78b5c09ef33`）、librime-lua 提交、librime-lua thirdparty 分支提交、rime-ice 提交；四个引用已于 2026-12-20 通过 GitHub API 核对存在。
 - 建立 GPL-3.0 基线（已做）：`LICENSE`、`THIRD_PARTY_NOTICES.md` 已建；本项目授权定为 GPL-3.0-or-later，源文件头已写入 SPDX 标识；上游许可已全部核对（2026-12-20）：librime、librime-lua、Lua 运行时、Trime、Boost、LevelDB、marisa-trie、OpenCC、yaml-cpp、darts-clone；`THIRD_PARTY_NOTICES.md` 已记录固定版本、许可与对上游的修改。
 - Agent 技能：`android skills add` 已装 10 个官方技能到 `.minimax/skills/`（不入库，见 3.4）。
 
-**验收**：CI 能在 Linux 上产出含 librime-lua 插件的 `arm64-v8a` `librime_jni.so`（**未达成**：本机已产出，CI 原生构建待 M1 接入）；许可清单逐项核对完毕（已达成）；本机能以 minSdk 33、targetSdk 37 构建出空工程 APK（已达成：`android build 'D:\project\wIME\app?assembleDebug'` 与 `.\gradlew :app:assembleDebug` 均通过）。
+**验收**：CI 能在 Linux 上产出含 librime-lua 插件的 `arm64-v8a` `librime_jni.so`（**已达成**：build #4 构建并打包通过；so 内的插件符号与设备加载仍待 M1 验证）；许可清单逐项核对完毕（已达成）；本机能以 minSdk 33、targetSdk 37 构建出空工程 APK（已达成：`android build 'D:\project\wIME\app?assembleDebug'` 与 `.\gradlew :app:assembleDebug` 均通过）。
 
 ### M1 引擎打通与全量数据部署（9–13 人日）
 
 - 引入 librime 与最小依赖集，静态链接为单个 `.so`；可复用 Trime 的 CMake 组织与补丁（保留其声明）。**已完成（2026-12-20）**：`native/` 下的 CMake 脚本（Boost 1.92.0 按 SHA256 下载、yaml-cpp / LevelDB / marisa-trie 就地构建、OpenCC 按其源文件清单自建静态库、librime-lua 插件接入）用 NDK 30 + SDK CMake 4.1.2 交叉编译出 `arm64-v8a` 的 `librime_jni.so`，并通过 Gradle `externalNativeBuild` 随 debug APK 打包；手工 Release 构建 strip 后 4.56 MB，静态 libc++，不产生 `libc++_shared.so`。
-- **下一步**：完整 JNI 会话接口（setup / initialize / session / process_key / commit / context）、在设备或模拟器上加载验证、把原生构建接进 GitHub Actions。
+- **下一步**：完整 JNI 会话接口（setup / initialize / session / process_key / commit / context）、在设备或模拟器上加载验证、在 CI 上校验 APK 内确实带 `lib/arm64-v8a/librime_jni.so`（目前只靠构建成功间接保证）。
 - 构建并加载 librime-lua 插件，验证 rime-ice 的 Lua 脚本生效。
 - 全量数据部署：rime-ice 方案、词库、Lua、OpenCC、符号从 assets 部署到应用私有目录；在构建机上用 `rime_deployer` 预编译成二进制产物，避免首启时在手机上长时间编译；assets 压缩；部署放后台线程并显示进度。
 - 体积与耗时实测：APK 体积、首启部署耗时、内存占用。
@@ -365,6 +365,7 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 
 ## 变更记录
 
+- **v6.7（2026-12-20）**：原生构建接入 CI——`.github/workflows/build.yml` 增加子模块拉取、NDK 30 与 CMake 4.1.2 安装；首次运行 #3 因 `libopencc` 的 PUBLIC 头目录指向不存在的 `${CMAKE_BINARY_DIR}/deps/opencc` 在 CMake generate 阶段失败，改为 `CMAKE_CURRENT_BINARY_DIR` 后 #4（4 分 55 秒）通过；`AGENTS.md` 补两条坑点（改 CMake 要在干净构建目录验证、导入目标的 include 目录必须真实存在）。工期不变。
 - **v6.6（2026-12-20）**：仓库公开上线（github.com/cPenGrrR/cboard），5 个提交推送完成；GitHub Actions 首次运行 #1 通过（2 分 37 秒），M0 的 CI 一项落地；按 `third_party/versions.lock` 把 librime 1.19.0、librime-lua、thirdparty 分支的 Lua 源码与 rime-ice 加为子模块并固定提交，librime 自带依赖（leveldb、marisa-trie、opencc 1.4.2、yaml-cpp 0.9.0、googletest）一并初始化。工期不变。
 - **v6.5（2026-12-20）：包名由 `com.wime.ime` 改为 `com.cboard.ime`（`applicationId`、`namespace`、Kotlin 包与目录同步）；仓库目录名仍为 `wIME`。名称沿用 Cboard，与 cboard.io 的现有应用同名，F-Droid 收录政策要求不得侵犯第三方商标。工期不变。
 - **v6.4（2026-12-20）：项目名由 wIME 改为 Cboard——`rootProject.name`、应用名、主题函数 `CboardTheme`、`Theme.Cboard` 样式、源文件头与文档标题同步；包名 `com.wime.ime` 与仓库目录名未改（不在本次范围内）。工期不变。
