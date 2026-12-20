@@ -23,9 +23,16 @@ android {
     versionCode = 1
     versionName = "1.0"
 
-    // M1 原生构建：先只出 arm64-v8a
+    // M1 原生构建：默认只出 arm64-v8a；本机用 x86_64 模拟器验证时设环境变量
+    // CBOARD_ABIS=arm64-v8a,x86_64（或传 -Pcboard.abis=...），构建与测试要带同一个值
     ndk {
-      abiFilters += listOf("arm64-v8a")
+      abiFilters += providers.gradleProperty("cboard.abis")
+        .orElse(providers.environmentVariable("CBOARD_ABIS"))
+        .orNull
+        ?.split(",")
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?: listOf("arm64-v8a")
     }
 
     externalNativeBuild {

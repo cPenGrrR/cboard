@@ -1,9 +1,9 @@
 # Cboard 项目计划
 
-> 版本：v6.7（2026-12-20）
-> 状态：范围与路线已确认，M0 已完成，M1 进行中（原生构建已在本机与 CI 打通并随 APK 打包；完整 JNI 接口与全量数据部署待做）。工具链入口为 Android CLI；平台基线 minSdk 33、compileSdk/targetSdk 37；设计语言为 Material 3 Expressive；支持 Direct Boot。
+> 版本：v6.8（2026-12-20）
+> 状态：范围与路线已确认，M0 已完成，M1 进行中（原生构建已在本机与 CI 打通并随 APK 打包；完整 JNI 会话接口已在模拟器上实跑通过；Kotlin 引擎适配层与全量数据部署待做）。工具链入口为 Android CLI；平台基线 minSdk 33、compileSdk/targetSdk 37；设计语言为 Material 3 Expressive；支持 Direct Boot。
 > 依据：工作目录为空（非 Git 仓库），本计划从零搭建。
-> 变更：v6 并入 Direct Boot 双存储方案与 Material 3 Expressive 设计语言；v6.1 记录 SDK 组件装齐与验证结果；v6.2 记录工程骨架与首次构建结果；v6.3 记录授权口径、版本锁文件与许可核对结果；v6.4 记录项目改名为 Cboard；v6.5 记录包名改为 `com.cboard.ime`；v6.6 记录仓库公开上线、CI 首次实跑通过与第三方子模块落地；v6.7 记录原生构建接入 CI 并实跑通过，见文末变更记录。
+> 变更：v6 并入 Direct Boot 双存储方案与 Material 3 Expressive 设计语言；v6.1 记录 SDK 组件装齐与验证结果；v6.2 记录工程骨架与首次构建结果；v6.3 记录授权口径、版本锁文件与许可核对结果；v6.4 记录项目改名为 Cboard；v6.5 记录包名改为 `com.cboard.ime`；v6.6 记录仓库公开上线、CI 首次实跑通过与第三方子模块落地；v6.7 记录原生构建接入 CI 并实跑通过；v6.8 记录 JNI 会话接口落地与设备实跑结果，见文末变更记录。
 
 ## 1. 目标与范围
 
@@ -185,7 +185,10 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 ### M1 引擎打通与全量数据部署（9–13 人日）
 
 - 引入 librime 与最小依赖集，静态链接为单个 `.so`；可复用 Trime 的 CMake 组织与补丁（保留其声明）。**已完成（2026-12-20）**：`native/` 下的 CMake 脚本（Boost 1.92.0 按 SHA256 下载、yaml-cpp / LevelDB / marisa-trie 就地构建、OpenCC 按其源文件清单自建静态库、librime-lua 插件接入）用 NDK 30 + SDK CMake 4.1.2 交叉编译出 `arm64-v8a` 的 `librime_jni.so`，并通过 Gradle `externalNativeBuild` 随 debug APK 打包；手工 Release 构建 strip 后 4.56 MB，静态 libc++，不产生 `libc++_shared.so`。
-- **下一步**：完整 JNI 会话接口（setup / initialize / session / process_key / commit / context）、在设备或模拟器上加载验证、在 CI 上校验 APK 内确实带 `lib/arm64-v8a/librime_jni.so`（目前只靠构建成功间接保证）。
+- 完整 JNI 会话接口。**已完成（2026-12-20）**：`native/jni/rime_jni.cc` 覆盖 setup / initialize / finalize、后台部署与维护、通知回调（部署线程上回调 Java）、会话生命周期、送键、候选选择与高亮、翻页、上下文与状态、选项与属性、方案列表与切换；Kotlin 侧 `RimeNative` 与 `RimeTypes` 对应声明。字符串在边界上按标准 UTF-8 自行转码，不依赖 JNI 的 Modified UTF-8。
+- 设备加载验证。**已完成（2026-12-20）**：仪器化测试 `RimeSessionTest` 在 API 36 的 x86_64 模拟器上通过（用 `CBOARD_ABIS=arm64-v8a,x86_64` 构建）——自带最小方案，后台部署 → 启动引擎 → 建会话 → 逐键送入 `nihao` → 取候选 → 选中「你好」→ 上屏，并验证通知回调来自部署线程。首次运行暴露两处桥接缺陷并已修复：空字符串经 `NewString` 变成 null；构造对象失败后带着未决异常继续调 JNI 导致进程 abort。
+- CI 校验 APK。**已加入，待实跑**：工作流新增一步，检查 APK 内确有 `lib/arm64-v8a/librime_jni.so`，并确认权限列表只有 androidx.core 自带的那条自定权限（零系统权限）。
+- **下一步**：Kotlin 引擎适配层（单线程调度、生命周期、状态缓存）；rime-ice 全量数据从 assets 部署到设备加密存储，并在设备上跑扩展功能探针。
 - 构建并加载 librime-lua 插件，验证 rime-ice 的 Lua 脚本生效。
 - 全量数据部署：rime-ice 方案、词库、Lua、OpenCC、符号从 assets 部署到应用私有目录；在构建机上用 `rime_deployer` 预编译成二进制产物，避免首启时在手机上长时间编译；assets 压缩；部署放后台线程并显示进度。
 - 体积与耗时实测：APK 体积、首启部署耗时、内存占用。
@@ -365,6 +368,7 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 
 ## 变更记录
 
+- **v6.8（2026-12-20）**：完整 JNI 会话接口落地并在模拟器上实跑通过——桥接层覆盖部署、通知、会话、候选、选项与方案；仪器化测试用自带最小方案跑通「nihao → 你好 → 上屏」；修复两处 JNI 缺陷（空串变 null、异常后继续调 JNI 致进程 abort）；ABI 可用 `CBOARD_ABIS` 环境变量切换，以便在 x86_64 模拟器上验证；CI 增加 APK 原生库与权限校验步骤（待实跑）。工期不变。
 - **v6.7（2026-12-20）**：原生构建接入 CI——`.github/workflows/build.yml` 增加子模块拉取、NDK 30 与 CMake 4.1.2 安装；首次运行 #3 因 `libopencc` 的 PUBLIC 头目录指向不存在的 `${CMAKE_BINARY_DIR}/deps/opencc` 在 CMake generate 阶段失败，改为 `CMAKE_CURRENT_BINARY_DIR` 后 #4（4 分 55 秒）通过；`AGENTS.md` 补两条坑点（改 CMake 要在干净构建目录验证、导入目标的 include 目录必须真实存在）。工期不变。
 - **v6.6（2026-12-20）**：仓库公开上线（github.com/cPenGrrR/cboard），5 个提交推送完成；GitHub Actions 首次运行 #1 通过（2 分 37 秒），M0 的 CI 一项落地；按 `third_party/versions.lock` 把 librime 1.19.0、librime-lua、thirdparty 分支的 Lua 源码与 rime-ice 加为子模块并固定提交，librime 自带依赖（leveldb、marisa-trie、opencc 1.4.2、yaml-cpp 0.9.0、googletest）一并初始化。工期不变。
 - **v6.5（2026-12-20）：包名由 `com.wime.ime` 改为 `com.cboard.ime`（`applicationId`、`namespace`、Kotlin 包与目录同步）；仓库目录名仍为 `wIME`。名称沿用 Cboard，与 cboard.io 的现有应用同名，F-Droid 收录政策要求不得侵犯第三方商标。工期不变。

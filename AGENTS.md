@@ -20,6 +20,7 @@
 - 工具链入口是 Android CLI（`android`）；SDK 组件用 `android sdk install` 安装，不用 cmdline-tools / sdkmanager。
 - 本机每条命令都要显式设置 `JAVA_HOME`（指向 Android Studio 自带 JBR）：用户级变量不会被已运行的进程继承。
 - 常规验证：`.\gradlew :app:assembleDebug :app:testDebugUnitTest --console=plain`。
+- 仪器化测试要设备：本机 AVD 是 x86_64，构建与测试都要设 `$env:CBOARD_ABIS='arm64-v8a,x86_64'`（`-Pcboard.abis=…` 在 pwsh 下会被拆成两个参数）；只跑引擎用例加 `-Pandroid.testInstrumentationRunnerArguments.class=com.cboard.ime.engine.RimeSessionTest`。
 - 动了 `native/` 之后要确认两件事：APK 里确实带了 `lib/arm64-v8a/librime_jni.so`；`aapt2 dump badging` 的权限列表没有变化（首版目标是零权限）。
 - 改了 `native/` 的 CMake 之后要在**干净构建目录**验证：先删掉 `app/.cxx`（或手工构建用的 `native/build`）再构建。残留目录会掩盖「include 路径不存在」这类只在 CMake generate 阶段才报的错误，本机通过而 CI 的全新检出失败。
 - 平台与工具链版本不要在脚本里另写一套：NDK 30.0.16248370、SDK CMake 4.1.2、build-tools 37.0.0、`platforms/android-37.2`，以 `docs/VERSIONS.md` 为准。
@@ -43,6 +44,7 @@
 - 插件必须落在 `third_party/librime/plugins/` 下才会被 librime 识别；链接由 `Rime.cmake` 创建（符号链接 / 目录联接 / 复制），属于构建产物。
 - librime 1.19.0 的 `X11/keysym.h` 在它自己的 `include/` 里，它的 `find_path` 看不到，需要预置 `X11Keysym`。
 - Debug（`-O0`）链接会缺 `rime::Code::kIndexCodeMaxLength`，`native/jni/rime_jni.cc` 里的类外定义不能删；升级 librime 后若上游补了定义再删。
+- JNI 里 `NewString` 收到空指针会返回 null，空串要用非空数组传入；Kotlin 的非空参数收到 null 会抛异常，之后带着未决异常再调任何 JNI 函数都会被 ART 直接 abort——先 `ExceptionCheck()`，失败就只释放原生内存后返回。
 - 挂到导入目标上的 include 目录必须真实存在，否则 CMake 在 generate 阶段直接报错（`Imported target ... includes non-existent path`）。`generate_export_header` 的产物落在 `CMAKE_CURRENT_BINARY_DIR`，不要把头目录指向别处。
 
 ## 第三方源码
@@ -58,6 +60,6 @@
 - CI 必须安装 `ndk/30.0.16248370` 与 `cmake/4.1.2`，否则 `externalNativeBuild` 会失败。
 - 改了 `native/` 或工作流之后，要推送并在 GitHub Actions 里确认结果，不能只看本机。
 - 看 CI 结果用 **GitHub 连接器**（已连接，身份 `cPenGrrR`），不要开浏览器截图读日志：`mcode-tools connector tools --keyword github` 查当前工具名；常用 `connector__github__actions_list`（`method=list_workflow_runs`，给出 run id、status、conclusion、head_sha）与 `connector__github__get_job_logs`（`failed_only` + `return_content` 直接返回失败 job 的日志文本，`tail_lines` 控制尾部行数）。未认证的 GitHub API 在本机出口 IP 会被限流，浏览器日志页只能靠截图读，都不要走。
-- 本机 PowerShell 5.1 下 `mcode-tools connector call <tool> --args '{"a":"b"}'` 会丢掉引号，报 `Connector arguments must be valid JSON`；改用 `--args-file <json 文件>`，文件写成无 BOM UTF-8（`[System.IO.File]::WriteAllText($p, $json, (New-Object System.Text.UTF8Encoding($false)))`），放 `.git/` 下避免入库。
-- gh CLI 已装（`C:\Program Files\GitHub CLI\gh.exe`，写在 Machine PATH，已运行的进程不继承）但**未登录**，连接器够用时不要依赖它；确实要用先 `gh auth login`。
+- 本机 agent 的 shell 是 **pwsh 7.7.1**（Microsoft Store 安装，`pwsh` 走 WindowsApps 别名；`powershell.exe` 仍是 5.1），但 `mcode-tools connector call <tool> --args '{"a":"b"}'` 照样会丢掉引号，报 `Connector arguments must be valid JSON`：`mcode-tools` 是 `.cmd` 垫片，pwsh 默认 `$PSNativeCommandArgumentPassing = Windows` 对它仍按旧规则重排参数。两种可用做法：`--args-file <json 文件>`（无 BOM UTF-8，`[System.IO.File]::WriteAllText($p, $json, (New-Object System.Text.UTF8Encoding($false)))`，放 `.git/` 下避免入库），或在该条命令前设 `$PSNativeCommandArgumentPassing='Standard'`。
+- gh CLI 2.108.0 已装（`C:\Program Files\GitHub CLI\gh.exe`，写在 Machine PATH；agent 新起的 shell 能直接 `gh` 调用，只有改 PATH 之前就开着的旧终端不继承），但**仍未登录**（`gh auth status` 报未登录，也没有 `GH_TOKEN` / `GITHUB_TOKEN`）；连接器够用时不要依赖它，确实要用先 `gh auth login`。
 - 连接器同样能写（`actions_run_trigger` 触发/重跑、`create_pull_request`、`push_files`、`issue_write` 等）：写操作先跟用户确认目标与内容再执行。

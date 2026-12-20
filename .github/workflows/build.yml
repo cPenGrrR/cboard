@@ -1,6 +1,7 @@
 # Cboard CI：Linux runner 上用 Android CLI 装 SDK，再用仓库 wrapper 构建。
 # 状态：M1。Java/Kotlin 构建与单元测试已实跑通过（#1、#2）；
-# 原生构建（librime + librime-lua，Boost 在配置阶段按 SHA256 下载）已实跑通过（#4）。
+# 原生构建（librime + librime-lua，Boost 在配置阶段按 SHA256 下载）已实跑通过（#4）；
+# APK 校验步骤（原生库与权限）随 JNI 会话接口一起加入，待首次实跑确认。
 name: build
 
 on:
@@ -44,6 +45,23 @@ jobs:
 
       - name: 单元测试
         run: ./gradlew :app:testDebugUnitTest --console=plain
+
+      - name: 校验 APK 内的原生库与权限
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/librime_jni.so'
+          sdk="$(android info | sed -n 's/^sdk: //p')"
+          aapt2="$sdk/build-tools/37.0.0/aapt2"
+          permissions="$("$aapt2" dump badging "$apk" | grep -F 'uses-permission' || true)"
+          printf '%s\n' "$permissions"
+          # 首版目标是零系统权限；androidx.core 自带的那条自定权限不算
+          if printf '%s\n' "$permissions" \
+            | grep -v 'DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION' \
+            | grep -q 'uses-permission'; then
+            echo 'APK 里出现了新的权限' >&2
+            exit 1
+          fi
 
       - name: 上传 APK
         uses: actions/upload-artifact@v4
