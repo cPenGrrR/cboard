@@ -17,6 +17,19 @@ librime-lua 没有发布版本，只能固定提交。
 
 四个引用已于 2026-12-20 通过 GitHub API 核对存在，并写入 `third_party/versions.lock`（librime 记 tag `1.19.0` 及其指向的提交 `49c36d6d1b637962900ac0be4e9fc78b5c09ef33`）。librime-lua 固定提交是 2026-12-14 的合并提交（Lua 5.5 的 GC 步长修复），thirdparty 分支固定提交同时带 Lua 5.3 / 5.4 / 5.5 三份源码（提交信息为 `lua5.4.9`），最终用哪一版在 M1 定。
 
+## 原生依赖（M1 固定）
+
+| 组件 | 固定版本 | 来源 |
+| --- | --- | --- |
+| Boost | 1.92.0（`boost-1.92.0-cmake.tar.xz`，SHA256 `9bed76128d4e46755dbe818487788c6fceb6f72b378f4daa49b7e1e600d9088d`） | https://github.com/boostorg/boost/releases/tag/boost-1.92.0 |
+| LevelDB | librime 子模块提交 `bb74ef739973a70ca9f0d90788a1da89b788c0ad`（1.23 之后 93 次提交） | librime `deps/leveldb` |
+| marisa-trie | 提交 `3e87d53b78e15f2f43783d5e376561a8c9722051`（`VERSION` 为 0.3.1） | librime `deps/marisa-trie` |
+| OpenCC | tag `ver.1.4.2`（提交 `025f371dc76b598d77384fbdab90c937471844d8`） | librime `deps/opencc` |
+| yaml-cpp | 提交 `56e3bb550c91fd7005566f19c079cb7a503223cf`（0.9.0） | librime `deps/yaml-cpp` |
+
+Boost 不入库：原生构建配置阶段下载到 `native/.cache/` 并校验 SHA256，只构建 librime 用到的库，编译版只有 Boost.Regex。
+snappy、spdlog/glog、googletest 都不参与构建。
+
 ## Android 工具链
 
 | 组件 | 版本 | 状态 |
@@ -72,7 +85,11 @@ SDK 仓库里的平台包名带小版本号（`android-37.0`、`37.1`、`37.2`�
 | --- | --- |
 | 构建命令 | `android build 'D:\project\wIME\app?assembleDebug'`，等价于 `.\gradlew :app:assembleDebug`；两者都要 `JAVA_HOME` 指向 JBR 25.0.4.1 |
 | 结果 | BUILD SUCCESSFUL；`:app:testDebugUnitTest` 通过 |
-| GitHub Actions | 首次运行 `build` #1（Linux runner，2026-12-20）通过，2 分 37 秒 |
+| GitHub Actions | `build` #1（2 分 37 秒）与 #2（提交 `7281929`，2 分 12 秒）均通过（Linux runner，2026-12-20） |
+| 原生构建 | `native/` 用 SDK CMake 4.1.2 + NDK 30.0.16248370 交叉编译 `arm64-v8a`：`librime_jni.so` 链接成功，含 librime-lua 与 Lua 5.4.9 |
+| 原生库体积 | 手工 Release 构建 strip 后 4.56 MB；Gradle Debug 变体打包 `lib/arm64-v8a/librime_jni.so` 为 9.43 MB |
+| 原生库依赖 | 只依赖 `liblog.so`、`libdl.so`、`libm.so`、`libc.so`；静态 libc++，不产生 `libc++_shared.so` |
+| APK 原生代码 | `native-code: 'arm64-v8a'`；权限与加入原生库前一致 |
 | APK | `app/build/outputs/apk/debug/app-debug.apk` |
 | aapt2 badging | `package com.cboard.ime`、`versionCode 1`、`minSdkVersion 33`、`targetSdkVersion 37`、`compileSdkVersion 37`、`platformBuildVersionName 17`、`application-label Cboard` |
 | 权限 | 只有 androidx 自动注入的 `com.cboard.ime.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`（非运行时权限），无其他权限 |
@@ -81,12 +98,15 @@ SDK 仓库里的平台包名带小版本号（`android-37.0`、`37.1`、`37.2`�
 
 ## 待验证
 
-1. librime 1.19.0 与上述 librime-lua 提交是否兼容。Trime 固定的是具体提交而非发布 tag，若构建失败，改用 Trime 的 librime 提交。许可已核对：两者均为 BSD-3-Clause，Lua 运行时为 MIT；兼容性仍待 M1 构建验证。
+1. librime 1.19.0 与上述 librime-lua 提交已验证可构建（2026-12-20）：NDK 30 交叉编译出含 librime-lua（Lua 5.4.9）的 `arm64-v8a` `librime_jni.so`。运行期兼容性（加载方案、候选、扩展功能）仍待设备验证。
 2. compileSdk 小版本写法已实测通过：`compileSdk { version = release(37) { minorApiLevel = 2 } }`，APK 报告 `compileSdkVersion 37`；Compose 1.13 未对 37.2 提出限制（「要求 ≥ 37.1」一说未触发）。
-3. NDK 30.0.16248370（与 Trime 一致）与 AGP 9.5 默认 28.2.13676358 的取舍，能否直接复用 Trime 的 CMake 脚本与补丁。
+3. NDK 30.0.16248370（与 Trime 一致）与 AGP 9.5 默认 28.2.13676358 的取舍已定：用 NDK 30 + SDK CMake 4.1.2。CMake 脚本自写，只改编 Trime 的组织思路（Boost 下载与插件链接），没有直接复用其 jni 目录。
 4. Compose 编译器插件 2.5.0 已确认存在并编译通过（官方文档示例仍写 2.4.10）。
 5. `android build` 已跑通：引用写成 `<模块目录绝对路径>?<任务名>`，即 `android build 'D:\project\wIME\app?assembleDebug'`；path 必须是文件系统路径，传 Gradle 工程路径 `:app` 会报 `Illegal char <:> at index 0`。用 `-- :app:assembleDebug` 传构建参数时，CLI 会先建成 `:app:assembleDebug`，再对根工程追加 `:assembleDebug` 而失败，且进程不退出。CLI 不会自动找 JDK，命令里要显式设置 `JAVA_HOME`。
 6. 模拟器在 Windows 上已能启动（API 36 镜像，`sys.boot_completed=1`，`android layout` 正常），但 `android emulator start --headless` 10 分钟内未返回；修好的 37.0 镜像尚未实际启动（CLI 默认选了 36）。
 7. Android 17 内存上限下的常驻内存（词库全量随包），以及是否需要映射加载。
 8. Direct Boot 实测：解锁前键盘可用、候选正确、不写用户目录，解锁后用户词库生效；以及第三方输入法在锁屏上的实际行为。
 9. 骨架里的模板文件仍带 AOSP 的 Apache-2.0 版权头（`Theme.kt` 已换成中性说明），本项目授权口径确认后统一替换。
+10. `librime_jni.so` 目前只导出两个自检函数（版本号、引擎是否可用），完整会话接口待 M1 后续；还没有在设备或模拟器上加载验证。
+11. Release 变体的原生库体积与导出符号数：手工 Release 构建 strip 后 4.56 MB、2186 个导出符号，仍可再收敛。
+12. 多 ABI 构建：目前只出 `arm64-v8a`；加 `armeabi-v7a`、`x86_64` 时，多个 ABI 并行配置会竞争创建插件链接，需要加锁或前置步骤。

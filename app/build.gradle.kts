@@ -15,12 +15,31 @@ android {
     }
   }
   buildToolsVersion = "37.0.0"
+  ndkVersion = "30.0.16248370"
   defaultConfig {
     applicationId = "com.cboard.ime"
     minSdk = 33
     targetSdk = 37
     versionCode = 1
     versionName = "1.0"
+
+    // M1 原生构建：先只出 arm64-v8a
+    ndk {
+      abiFilters += listOf("arm64-v8a")
+    }
+
+    externalNativeBuild {
+      cmake {
+        arguments("-DANDROID_STL=c++_static")
+      }
+    }
+  }
+
+  externalNativeBuild {
+    cmake {
+      path = file("../native/CMakeLists.txt")
+      version = "4.1.2"
+    }
   }
 
   buildTypes {

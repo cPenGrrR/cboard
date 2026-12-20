@@ -1,6 +1,6 @@
 # Cboard CI：Linux runner 上用 Android CLI 装 SDK，再用仓库 wrapper 构建。
-# 状态：M0 骨架，尚未在 GitHub 上实跑（仓库当前没有远端）。
-# 原生构建与词库预编译在 M1 接入。
+# 状态：M1。Java/Kotlin 构建与单元测试已实跑通过（#1、#2）；
+# 原生构建（librime + librime-lua，Boost 在配置阶段按 SHA256 下载）刚接入，尚未在 GitHub 上验证。
 name: build
 
 on:
@@ -12,8 +12,16 @@ on:
 jobs:
   app:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
+      # 原生构建只需要 librime（含其 deps 子模块）、librime-lua 与 Lua 源码；
+      # rime-ice 约 250 MB，M1 的数据部署接入前不拉。
+      - name: 拉取子模块
+        run: |
+          git submodule update --init --recursive \
+            third_party/librime third_party/librime-lua third_party/lua
 
       - name: 安装 JDK 21
         uses: actions/setup-java@v4
@@ -29,7 +37,7 @@ jobs:
         run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: 安装 SDK 组件
-        run: android sdk install build-tools/37.0.0 platforms/android-37.2
+        run: android sdk install build-tools/37.0.0 platforms/android-37.2 ndk/30.0.16248370 cmake/4.1.2
 
       - name: 构建 debug APK
         run: ./gradlew :app:assembleDebug --console=plain

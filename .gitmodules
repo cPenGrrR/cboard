@@ -1,6 +1,8 @@
 [submodule "third_party/librime"]
 	path = third_party/librime
 	url = https://github.com/rime/librime
+	# 原生构建会把插件链接进 librime/plugins/，属于构建产物
+	ignore = untracked
 [submodule "third_party/librime-lua"]
 	path = third_party/librime-lua
 	url = https://github.com/hchunhui/librime-lua
