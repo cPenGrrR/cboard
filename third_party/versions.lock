@@ -1,0 +1,22 @@
+# wIME 第三方版本锁文件
+#
+# 固定到 40 位提交；tag 与分支名只作来源记录。构建脚本与 CI 只读本文件。
+# 核对日期：2026-12-20，四个引用均已通过 GitHub API 确认存在。
+
+[librime]
+repo = "https://github.com/rime/librime"
+tag = "1.19.0"
+commit = "49c36d6d1b637962900ac0be4e9fc78b5c09ef33"
+
+[librime-lua]
+repo = "https://github.com/hchunhui/librime-lua"
+commit = "e4f42df4b6fe12c448926cf6d0a46fe594d92d9f"
+
+[librime-lua.thirdparty]
+repo = "https://github.com/hchunhui/librime-lua"
+branch = "thirdparty"
+commit = "9e5bb71db1544913f8005dadc3df8439c00d08b7"
+
+[rime-ice]
+repo = "https://github.com/iDvel/rime-ice"
+commit = "a324536f15d62f0f46315c4ee93f58d01d294342"

@@ -15,6 +15,8 @@
 
 librime-lua 没有发布版本，只能固定提交。
 
+四个引用已于 2026-12-20 通过 GitHub API 核对存在，并写入 `third_party/versions.lock`（librime 记 tag `1.19.0` 及其指向的提交 `49c36d6d1b637962900ac0be4e9fc78b5c09ef33`）。librime-lua 固定提交是 2026-12-14 的合并提交（Lua 5.5 的 GC 步长修复），thirdparty 分支固定提交同时带 Lua 5.3 / 5.4 / 5.5 三份源码（提交信息为 `lua5.4.9`），最终用哪一版在 M1 定。
+
 ## Android 工具链
 
 | 组件 | 版本 | 状态 |
@@ -78,7 +80,7 @@ SDK 仓库里的平台包名带小版本号（`android-37.0`、`37.1`、`37.2`�
 
 ## 待验证
 
-1. librime 1.19.0 与上述 librime-lua 提交是否兼容。Trime 固定的是具体提交而非发布 tag，若构建失败，改用 Trime 的 librime 提交。
+1. librime 1.19.0 与上述 librime-lua 提交是否兼容。Trime 固定的是具体提交而非发布 tag，若构建失败，改用 Trime 的 librime 提交。许可已核对：两者均为 BSD-3-Clause，Lua 运行时为 MIT；兼容性仍待 M1 构建验证。
 2. compileSdk 小版本写法已实测通过：`compileSdk { version = release(37) { minorApiLevel = 2 } }`，APK 报告 `compileSdkVersion 37`；Compose 1.13 未对 37.2 提出限制（「要求 ≥ 37.1」一说未触发）。
 3. NDK 30.0.16248370（与 Trime 一致）与 AGP 9.5 默认 28.2.13676358 的取舍，能否直接复用 Trime 的 CMake 脚本与补丁。
 4. Compose 编译器插件 2.5.0 已确认存在并编译通过（官方文档示例仍写 2.4.10）。

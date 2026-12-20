@@ -1,0 +1,44 @@
+# wIME CI：Linux runner 上用 Android CLI 装 SDK，再用仓库 wrapper 构建。
+# 状态：M0 骨架，尚未在 GitHub 上实跑（仓库当前没有远端）。
+# 原生构建与词库预编译在 M1 接入。
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: 安装 Android CLI
+        run: curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+
+      # install.sh 装到 $HOME/.local/bin，只写 shell 配置文件，不会影响后续步骤的 PATH
+      - name: 把 Android CLI 加入 PATH
+        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: 安装 SDK 组件
+        run: android sdk install build-tools/37.0.0 platforms/android-37.2
+
+      - name: 构建 debug APK
+        run: ./gradlew :app:assembleDebug --console=plain
+
+      - name: 单元测试
+        run: ./gradlew :app:testDebugUnitTest --console=plain
+
+      - name: 上传 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wIME-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk

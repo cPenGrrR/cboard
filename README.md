@@ -12,12 +12,12 @@ M0（环境与合规基线）收尾中。工具链入口为 Android CLI（已装
 | --- | --- |
 | `app/` | Android 应用：输入法服务、键盘界面、设置 |
 | `native/` | JNI 桥与 CMake 构建脚本 |
-| `third_party/` | 固定版本的 librime、librime-lua 及依赖 |
+| `third_party/` | 固定版本的 librime、librime-lua 及依赖；`versions.lock` 记录固定引用 |
 | `data/` | rime-ice 方案与词库、预处理脚本、预编译产物 |
 | `docs/` | 计划、架构决策、版本与第三方许可清单 |
 
 ## 许可
 
-本项目以 GNU General Public License v3.0 发布，见 [LICENSE](LICENSE)。随包分发的第三方组件各自保留其许可，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+本项目以 GNU General Public License v3.0 或更高版本（GPL-3.0-or-later）发布，见 [LICENSE](LICENSE)；源文件头带 SPDX 标识。随包分发的第三方组件各自保留其许可，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-版权人署名与「是否 or-later」尚未确定，待确认后写入源码头与本文件。
+版权人署名暂用 `wIME contributors`（2026 起），确定具体署名后替换源码头与本文件。

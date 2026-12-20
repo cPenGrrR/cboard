@@ -1,5 +1,10 @@
-// wIME 主题：Material 3 Expressive + Material You 动态取色。
-// 授权口径待确认，暂不写入许可证头。
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 wIME contributors
+//
+// wIME：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
+// 授权全文见仓库根目录 LICENSE。
+//
+// 主题：Material 3 Expressive + Material You 动态取色。
 
 package com.wime.ime.ui.theme
 
