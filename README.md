@@ -4,7 +4,7 @@ Android 上的简体中文拼音输入法，全离线，基于 librime 引擎与
 
 ## 当前状态
 
-M0（环境与合规基线）收尾中。工具链入口为 Android CLI（已装 1.1.17205650），本机已装 CMake 4.5.2；SDK 组件已装齐并验证（build-tools 37.0.0、NDK 30.0.16248370、SDK CMake 4.1.2、平台 37.0 与 37.2、系统镜像）。Gradle 工程骨架已建（包名 `com.cboard.ime`、应用名 Cboard），构建栈为 AGP 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00、build-tools 37.0.0；`.\gradlew :app:assembleDebug` 与单元测试已通过，GitHub Actions 首次运行也已通过。第三方源码按 `third_party/versions.lock` 固定为子模块（librime、librime-lua、Lua 源码、rime-ice）。剩余：原生构建与数据部署（M1）、其余组件的许可核对。已确认的技术路线见 [项目计划](docs/PROJECT_PLAN.md)，固定的第三方版本见 [版本固定清单](docs/VERSIONS.md)。
+M0（环境与合规基线）已完成，M1（引擎打通与全量数据部署）进行中。工具链入口为 Android CLI（已装 1.1.17205650），本机已装 CMake 4.5.2；SDK 组件已装齐并验证（build-tools 37.0.0、NDK 30.0.16248370、SDK CMake 4.1.2、平台 37.0 与 37.2、系统镜像）。Gradle 工程骨架已建（包名 `com.cboard.ime`、应用名 Cboard），构建栈为 AGP 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00、build-tools 37.0.0；`.\gradlew :app:assembleDebug` 与单元测试已通过，GitHub Actions 运行 #1、#2 已通过。第三方源码按 `third_party/versions.lock` 固定为子模块（librime、librime-lua、Lua 源码、rime-ice），许可已全部核对。原生构建已打通：`native/` 下的 CMake 脚本交叉编译出含 librime-lua 的 `arm64-v8a` `librime_jni.so`，并随 debug APK 打包。剩余：完整 JNI 会话接口、设备加载验证、全量数据部署、CI 原生构建验证。已确认的技术路线见 [项目计划](docs/PROJECT_PLAN.md)，固定的第三方版本见 [版本固定清单](docs/VERSIONS.md)。
 
 ## 目录
 
