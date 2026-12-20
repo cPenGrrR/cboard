@@ -37,7 +37,6 @@ add_subdirectory("${CBOARD_DEPS}/marisa-trie"
 # 这里按 opencc 的源文件清单直接建静态库。
 set(CBOARD_OPENCC "${CBOARD_DEPS}/opencc")
 set(CBOARD_OPENCC_SRC "${CBOARD_OPENCC}/src")
-set(CBOARD_OPENCC_BIN "${CMAKE_BINARY_DIR}/deps/opencc")
 
 # opencc 的公开头文件是 src/*.hpp 与 src/opencc.h，而 librime 按 <opencc/xxx.hpp>
 # 包含，需要一层目录封装。
@@ -100,10 +99,9 @@ generate_export_header(
 
 target_include_directories(
   libopencc
-  PUBLIC "${CBOARD_OPENCC_SRC}" "${CBOARD_OPENCC_BIN}"
+  PUBLIC "${CBOARD_OPENCC_SRC}" "${CMAKE_CURRENT_BINARY_DIR}"
          "${CBOARD_OPENCC_INCLUDE}"
   PRIVATE "${CBOARD_OPENCC}/deps/rapidjson-1.1.0"
-          "${CBOARD_OPENCC}/deps/rapidjson-1.1.0/include"
           "${CBOARD_OPENCC}/deps/darts-clone-0.32h/include")
 
 # 复用上面的 marisa 目标，避免 opencc 自带的 marisa-0.3.1 重复构建

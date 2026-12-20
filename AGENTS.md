@@ -21,6 +21,7 @@
 - 本机每条命令都要显式设置 `JAVA_HOME`（指向 Android Studio 自带 JBR）：用户级变量不会被已运行的进程继承。
 - 常规验证：`.\gradlew :app:assembleDebug :app:testDebugUnitTest --console=plain`。
 - 动了 `native/` 之后要确认两件事：APK 里确实带了 `lib/arm64-v8a/librime_jni.so`；`aapt2 dump badging` 的权限列表没有变化（首版目标是零权限）。
+- 改了 `native/` 的 CMake 之后要在**干净构建目录**验证：先删掉 `app/.cxx`（或手工构建用的 `native/build`）再构建。残留目录会掩盖「include 路径不存在」这类只在 CMake generate 阶段才报的错误，本机通过而 CI 的全新检出失败。
 - 平台与工具链版本不要在脚本里另写一套：NDK 30.0.16248370、SDK CMake 4.1.2、build-tools 37.0.0、`platforms/android-37.2`，以 `docs/VERSIONS.md` 为准。
 
 ## 原生构建（native/）
@@ -42,6 +43,7 @@
 - 插件必须落在 `third_party/librime/plugins/` 下才会被 librime 识别；链接由 `Rime.cmake` 创建（符号链接 / 目录联接 / 复制），属于构建产物。
 - librime 1.19.0 的 `X11/keysym.h` 在它自己的 `include/` 里，它的 `find_path` 看不到，需要预置 `X11Keysym`。
 - Debug（`-O0`）链接会缺 `rime::Code::kIndexCodeMaxLength`，`native/jni/rime_jni.cc` 里的类外定义不能删；升级 librime 后若上游补了定义再删。
+- 挂到导入目标上的 include 目录必须真实存在，否则 CMake 在 generate 阶段直接报错（`Imported target ... includes non-existent path`）。`generate_export_header` 的产物落在 `CMAKE_CURRENT_BINARY_DIR`，不要把头目录指向别处。
 
 ## 第三方源码
 
