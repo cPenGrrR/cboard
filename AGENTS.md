@@ -57,3 +57,7 @@
 - `.github/workflows/build.yml` 只拉 `third_party/librime`（含其 deps 子模块）、`librime-lua`、`lua`；rime-ice 约 250 MB，数据部署接入前不拉。
 - CI 必须安装 `ndk/30.0.16248370` 与 `cmake/4.1.2`，否则 `externalNativeBuild` 会失败。
 - 改了 `native/` 或工作流之后，要推送并在 GitHub Actions 里确认结果，不能只看本机。
+- 看 CI 结果用 **GitHub 连接器**（已连接，身份 `cPenGrrR`），不要开浏览器截图读日志：`mcode-tools connector tools --keyword github` 查当前工具名；常用 `connector__github__actions_list`（`method=list_workflow_runs`，给出 run id、status、conclusion、head_sha）与 `connector__github__get_job_logs`（`failed_only` + `return_content` 直接返回失败 job 的日志文本，`tail_lines` 控制尾部行数）。未认证的 GitHub API 在本机出口 IP 会被限流，浏览器日志页只能靠截图读，都不要走。
+- 本机 PowerShell 5.1 下 `mcode-tools connector call <tool> --args '{"a":"b"}'` 会丢掉引号，报 `Connector arguments must be valid JSON`；改用 `--args-file <json 文件>`，文件写成无 BOM UTF-8（`[System.IO.File]::WriteAllText($p, $json, (New-Object System.Text.UTF8Encoding($false)))`），放 `.git/` 下避免入库。
+- gh CLI 已装（`C:\Program Files\GitHub CLI\gh.exe`，写在 Machine PATH，已运行的进程不继承）但**未登录**，连接器够用时不要依赖它；确实要用先 `gh auth login`。
+- 连接器同样能写（`actions_run_trigger` 触发/重跑、`create_pull_request`、`push_files`、`issue_write` 等）：写操作先跟用户确认目标与内容再执行。
