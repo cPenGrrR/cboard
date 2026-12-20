@@ -72,6 +72,7 @@ SDK 仓库里的平台包名带小版本号（`android-37.0`、`37.1`、`37.2`�
 | --- | --- |
 | 构建命令 | `android build 'D:\project\wIME\app?assembleDebug'`，等价于 `.\gradlew :app:assembleDebug`；两者都要 `JAVA_HOME` 指向 JBR 25.0.4.1 |
 | 结果 | BUILD SUCCESSFUL；`:app:testDebugUnitTest` 通过 |
+| GitHub Actions | 首次运行 `build` #1（Linux runner，2026-12-20）通过，2 分 37 秒 |
 | APK | `app/build/outputs/apk/debug/app-debug.apk` |
 | aapt2 badging | `package com.cboard.ime`、`versionCode 1`、`minSdkVersion 33`、`targetSdkVersion 37`、`compileSdkVersion 37`、`platformBuildVersionName 17`、`application-label Cboard` |
 | 权限 | 只有 androidx 自动注入的 `com.cboard.ime.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`（非运行时权限），无其他权限 |

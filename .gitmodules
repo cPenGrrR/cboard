@@ -1,0 +1,13 @@
+[submodule "third_party/librime"]
+	path = third_party/librime
+	url = https://github.com/rime/librime
+[submodule "third_party/librime-lua"]
+	path = third_party/librime-lua
+	url = https://github.com/hchunhui/librime-lua
+[submodule "third_party/lua"]
+	path = third_party/lua
+	url = https://github.com/hchunhui/librime-lua
+	branch = thirdparty
+[submodule "third_party/rime-ice"]
+	path = third_party/rime-ice
+	url = https://github.com/iDvel/rime-ice
