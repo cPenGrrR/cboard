@@ -1,9 +1,9 @@
 # wIME 项目计划
 
-> 版本：v6.1（2026-12-20）
-> 状态：范围与路线已确认，M0 进行中。工具链入口为 Android CLI；平台基线 minSdk 33、compileSdk/targetSdk 37；设计语言为 Material 3 Expressive；支持 Direct Boot。
+> 版本：v6.2（2026-12-20）
+> 状态：范围与路线已确认，M0 收尾中。工具链入口为 Android CLI；平台基线 minSdk 33、compileSdk/targetSdk 37；设计语言为 Material 3 Expressive；支持 Direct Boot。
 > 依据：工作目录为空（非 Git 仓库），本计划从零搭建。
-> 变更：v6 并入 Direct Boot 双存储方案与 Material 3 Expressive 设计语言；v6.1 记录 SDK 组件装齐与验证结果，见文末变更记录。
+> 变更：v6 并入 Direct Boot 双存储方案与 Material 3 Expressive 设计语言；v6.1 记录 SDK 组件装齐与验证结果；v6.2 记录工程骨架与首次构建结果，见文末变更记录。
 
 ## 1. 目标与范围
 
@@ -171,16 +171,16 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 
 工具链入口统一为 **Android CLI**（`android` 命令），SDK 组件全部用 `android sdk install` 安装，不再需要 cmdline-tools 与 sdkmanager。
 
-- 工具链（本机现状）：Git 已装；Android CLI 1.1.17205650 已装（winget `Google.AndroidCLI`）；CMake 4.5.2 已装（winget `Kitware.CMake`）；Android Studio 2026.2.3 已装，自带 JBR。2026-12-20 复核：新开终端已能直接调用 `android` 与 `cmake`；`java`、`adb`、`ninja`、`gradle` 仍不在 PATH。
+- 工具链（本机现状）：Git 已装；Android CLI 1.1.17205650 已装（winget `Google.AndroidCLI`）；CMake 4.5.2 已装（winget `Kitware.CMake`）；Android Studio 2026.2.3 已装，自带 JBR。2026-12-20 复核：新开终端已能直接调用 `android` 与 `cmake`；`java`、`ninja`、`gradle` 仍不在 PATH，`adb` 已随 platform-tools 加入用户 PATH。
 - SDK 组件（2026-12-20 已装齐并验证）：`build-tools/37.0.0`、`ndk/30.0.16248370`、`cmake/4.1.2`、`platforms/android-37.2`、`platforms/android-37.0`（原坏安装已修复）、`system-images/android-37.0/google_apis_playstore/x86_64`（原坏安装已修复）。`android sdk list` 不再出现 `unknown ->`；aapt2 2.20、NDK clang 21.0.0、SDK CMake 4.1.2 与 ninja 1.12.1 均可用。`apksigner` 仍需 `JAVA_HOME`。compileSdk 小版本写法见第 8 节。
-- JDK：`android` 没有 JDK 管理命令，Gradle 需要 `JAVA_HOME`。Android Studio 自带 JBR 已实测为 OpenJDK 25.0.4.1；AGP 9.6 要求 JDK 17 以上，Gradle 9.9 可在 JVM 17–27 上运行（Java 25 自 Gradle 9.1 起支持），因此直接用 JBR，不必另装 JDK 21。
-- 环境变量：`ANDROID_HOME` / `ANDROID_SDK_ROOT` / `JAVA_HOME` 均未设置。CLI 自己能定位 SDK（`android info`），Gradle 侧用 `local.properties` 的 `sdk.dir` 或环境变量；也可以用 `%USERPROFILE%\.androidrc` 固定 `--sdk`。
-- 初始化 Git 仓库（已 `git init`，尚无提交）、Gradle 工程骨架（`android create --min-sdk=33`，包名待定；AGP 9.6.0、Gradle 9.9.3、build-tools 37.0.0、compileSdk/targetSdk 37）、CI（GitHub Actions，Linux runner 用官方 `install.sh` 装 Android CLI 后执行同一套命令，负责原生构建与词库预编译）。
+- JDK：`android` 没有 JDK 管理命令，Gradle 需要 `JAVA_HOME`。Android Studio 自带 JBR 已实测为 OpenJDK 25.0.4.1；AGP 9.5 要求 JDK 17 以上，Gradle 9.9.3 可在 JVM 17–27 上运行，因此直接用 JBR，不必另装 JDK 21。用户级 `JAVA_HOME` 已指向 JBR（已运行的进程不继承，需新开终端或在命令里显式设置），`apksigner` 已验证可用。
+- 环境变量：`JAVA_HOME` 已设（用户级），`platform-tools` 已入用户 PATH；`ANDROID_HOME` / `ANDROID_SDK_ROOT` 仍未设置。CLI 自己能定位 SDK（`android info`），Gradle 侧用 `local.properties` 的 `sdk.dir`；也可以用 `%USERPROFILE%\.androidrc` 固定 `--sdk`。
+- Git 仓库已初始化并有首次提交。Gradle 工程骨架已建：`android create empty-activity` 生成后复制进仓库根，包名 `com.wime.ime`、应用名 wIME、minSdk 33；构建栈实测为 AGP 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00、build-tools 37.0.0、`compileSdk { version = release(37) { minorApiLevel = 2 } }`；`.\gradlew :app:assembleDebug` 与 `:app:testDebugUnitTest` 均通过。AGP 9.6.0 尚未发布稳定版（仓库最新为 9.6.0-rc01），故用稳定版 9.5.3，它支持的最高 API 级别为 37。CI（GitHub Actions，Linux runner 用官方 `install.sh` 装 Android CLI 后执行同一套命令，负责原生构建与词库预编译）仍待建。
 - 固定第三方版本：librime 的 tag、librime-lua 版本、rime-ice 的 commit，写入锁文件。
 - 建立 GPL-3.0 基线：`LICENSE`、`THIRD_PARTY_NOTICES.md` 已建，修改说明文档待 M1。
 - Agent 技能：`android skills add` 已装 10 个官方技能到 `.minimax/skills/`（不入库，见 3.4）。
 
-**验收**：CI 能在 Linux 上产出含 librime-lua 插件的 `arm64-v8a` `librime_jni.so`；许可清单逐项核对完毕；本机 `android build` 能以 minSdk 33、targetSdk 37 跑通空工程。
+**验收**：CI 能在 Linux 上产出含 librime-lua 插件的 `arm64-v8a` `librime_jni.so`；许可清单逐项核对完毕；本机能以 minSdk 33、targetSdk 37 构建出空工程 APK（已达成：`android build 'D:\project\wIME\app?assembleDebug'` 与 `.\gradlew :app:assembleDebug` 均通过）。
 
 ### M1 引擎打通与全量数据部署（9–13 人日）
 
@@ -253,7 +253,7 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 
 - 签名、ProGuard、ABI 裁剪（`arm64-v8a` + `armeabi-v7a`，模拟器用的 `x86_64` 按需保留）。
 - 隐私说明（零运行时权限、零联网）、开源许可页、源码提供说明、README。
-- 暂不上架，因此不准备应用商店材料；targetSdk 固定为 37（AGP 9.6 支持的最高 API 级别）。
+- 暂不上架，因此不准备应用商店材料；targetSdk 固定为 37（AGP 9.5 支持的最高 API 级别）。
 - 评估后量子 APK 签名（PQC，API 37）：自用阶段可先不启用，签名方案在 M7 定稿。
 
 **验收**：release APK 可安装、可用；GPL 合规清单逐项签字。
@@ -325,9 +325,9 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 ## 8. 待你确认
 
 1. **本项目自身授权**：现已被 rime-ice 约束为 GPL-3.0 兼容，建议直接用 GPL-3.0-or-later；确认后写入仓库 `LICENSE`。
-2. **包名与品牌名**：例如 `com.wime.ime` 与应用名。`android create` 的 `--application-id` 与 `--namespace` 都要它，是建工程的前置。
+2. **包名与品牌名**（已定）：`com.wime.ime`，应用名 wIME；已写入 `applicationId` 与 `namespace`。
 3. **人力与工期假设**：以上按 1 人全职估算，是否符合实际。
-4. **compileSdk 平台小版本**：用 `platforms/android-37.2`，写法已确认为 `compileSdk { version = release(37) { minorApiLevel = 2 } }`（官方文档示例为 36/1），建工程时实测；Compose 1.13 要求 compileSdk ≥ 37.1 一说仍只有第三方转述。
+4. **compileSdk 平台小版本**（已实测）：用 `platforms/android-37.2`，写法 `compileSdk { version = release(37) { minorApiLevel = 2 } }` 构建通过，APK 报告 `compileSdkVersion 37`；Compose 1.13 未对 37.2 提出限制。
 5. **解锁前可用的设置项范围**：键盘布局、主题、按键音等放设备加密存储，词库管理与导入导出放凭据加密存储，是否还要再细分。
 
 ## 9. 参考资料
@@ -352,7 +352,7 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 - Android 17 行为变更（target 17+）：https://developer.android.com/about/versions/17/behavior-changes-17
 - Android 17 行为变更（所有应用）：https://developer.android.com/about/versions/17/behavior-changes-all
 - Android 16 行为变更（target 16+）：https://developer.android.com/about/versions/16/behavior-changes-16
-- AGP 9.6.0 发布说明：https://developer.android.com/build/releases/agp-9-6-0-release-notes
+- AGP 9.5.0 发布说明：https://developer.android.com/build/releases/agp-9-5-0-release-notes
 - Gradle 兼容性矩阵：https://docs.gradle.org/9.9.0/userguide/compatibility.html
 - Compose 编译器插件与 BOM：https://d.android.com/r/studio-ui/compose-compiler
 - 文本框中的手写笔输入：https://developer.android.com/develop/ui/views/touch-and-input/stylus-input/stylus-input-in-text-fields
@@ -364,6 +364,7 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 
 ## 变更记录
 
+- **v6.2（2026-12-20）**：工程骨架落地并首次构建通过——包名 `com.wime.ime`、应用名 wIME、minSdk 33、targetSdk 37、平台 `platforms/android-37.2`；构建栈改为 AGP 9.5.3（9.6.0 尚未发布稳定版）、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00；主题改用 `MaterialExpressiveTheme` + `MotionScheme.expressive()`，默认开启动态取色；`JAVA_HOME` 已设、`apksigner` 可用；第 8 节包名与 compileSdk 两项已定。工期不变。
 - **v6.1（2026-12-20）**：SDK 组件装齐并验证（build-tools 37.0.0、NDK 30.0.16248370、SDK CMake 4.1.2、平台 37.0 与 37.2、系统镜像），`android sdk list` 不再出现坏安装；确认 compileSdk 小版本写法 `compileSdk { version = release(37) { minorApiLevel = 2 } }`；模拟器在 Windows 上可启动（API 36 镜像），但 `android emulator start --headless` 未在 10 分钟内返回。
 - **v6（2026-12-20）**：新增 Direct Boot 支持——输入法服务声明 `directBootAware`，共享数据放设备加密存储、用户数据放凭据加密存储，解锁前只读共享数据且不学习，解锁后切换用户目录；设计语言定为 Material 3 Expressive + Material You 动态取色（Compose Material 3 1.5.0 已稳定，Material 2 停止维护）；平台改用 `platforms/android-37.2`；M1/M2/M4/M5/M6 增补对应任务，风险表新增双存储与 Expressive 实验 API 两条。工期不变。
 - **v5（2026-12-20）**：平台基线上调为 minSdk 33（Android 13）、compileSdk/targetSdk 37（Android 17）；构建栈定为 AGP 9.6.0、Gradle 9.9.3、build-tools 37.0.0、Kotlin 2.5.0（AGP 默认）、Compose BOM 2026.12.00；界面技术栈定为 Jetpack Compose + Material 3；新增「采用的新特性（API 33–37）」与「明确不采用」清单；新增 Android 17 内存上限、`static final` 不可修改、原生 DCL、手写笔手写、compileSdk 小版本等风险与应对；确认 JBR 25.0.4.1 可直接用于 Gradle 9.9，不必另装 JDK 21；官方技能增至 10 个。工期不变。

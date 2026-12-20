@@ -21,26 +21,26 @@ librime-lua 没有发布版本，只能固定提交。
 | --- | --- | --- |
 | Android CLI | 1.1.17205650（winget `Google.AndroidCLI`） | 已装，且是 winget 上的最新版；`android info` 报告 SDK 为 `C:\Users\Lin\AppData\Local\Android\Sdk` |
 | Android Studio | 2026.2.3.7（winget） | 已装，且是最新版；当前没有运行中的实例 |
-| Android Gradle Plugin | 9.6.0（稳定版最新，支持到 API 37） | 待建工程时实测 |
-| Gradle | 9.9.3（AGP 9.6 的最低与默认版本） | 可在 JVM 17–27 上运行，Java 25 自 Gradle 9.1 起支持 |
-| Kotlin Gradle plugin | 2.5.0（AGP 9.6 默认；最低 2.2.10） | 配合 AGP 内置 Kotlin；Compose 编译器插件版本需与 Kotlin 一致 |
-| Compose BOM | 2026.12.00（Compose 1.13.1） | 官方 BOM 页面的当前版本 |
-| Compose Material 3 | 1.5.0（随 BOM） | M3 Expressive 的组件、配色、形状、动效已稳定；Material 2 已停止维护 |
+| Android Gradle Plugin | 9.5.3（当前稳定版最新） | 已实测：首次构建通过。9.6.0 尚未发布稳定版（仓库最新为 9.6.0-rc01）；AGP 9.5 支持的最高 API 级别为 37，最低 Gradle 9.6.0，默认 NDK 28.2.13676358 |
+| Gradle | 9.9.3（wrapper 固定，带 SHA-256） | 已实测：wrapper 下载并构建成功。AGP 9.5 的最低与默认 Gradle 为 9.6.0；9.9.3 可在 JVM 17–27 上运行 |
+| Kotlin Gradle plugin | 2.5.0 | 已实测：Maven Central 有 2.5.0 稳定版，Compose 编译器插件 `org.jetbrains.kotlin.plugin.compose` 同步为 2.5.0，编译通过 |
+| Compose BOM | 2026.12.00（Compose 1.13.1） | 已实测：解析出的 `androidx.compose.material3:material3-android` 为 1.5.0 |
+| Compose Material 3 | 1.5.0（随 BOM） | 已实测：`MaterialExpressiveTheme(colorScheme, motionScheme, shapes, typography, content)` 与 `MotionScheme.expressive()` 均存在，`ExperimentalMaterial3ExpressiveApi` 仍需 opt-in；Material 2 已停止维护 |
 | CMake（系统） | 4.5.2（winget `Kitware.CMake`） | 已装，`C:\Program Files\CMake\bin`，已入机器 PATH |
 | CMake（SDK） | `cmake/4.1.2` | 已装并验证：`cmake --version` 为 4.1.2，随包 ninja 1.12.1。SDK 仓库最新为 4.4.5 |
-| NDK | `ndk/30.0.16248370` | 已装并验证：`source.properties` 为 30.0.16248370（r30），clang 21.0.0；与 Trime 固定版本一致。AGP 9.6 的默认 NDK 是 28.2.13676358 |
-| Build-Tools | `build-tools/37.0.0` | 已装并验证：aapt2 2.20-15087165；`apksigner` 需要 `JAVA_HOME`（尚未设置）；本机另有 36.0.0 |
+| NDK | `ndk/30.0.16248370` | 已装并验证：`source.properties` 为 30.0.16248370（r30），clang 21.0.0；与 Trime 固定版本一致。AGP 9.5 的默认 NDK 是 28.2.13676358 |
+| Build-Tools | `build-tools/37.0.0` | 已装并验证：aapt2 2.20-15087165；`apksigner` 在设置 `JAVA_HOME` 后可用（0.9）；本机另有 36.0.0 |
 | Android SDK Platform | `platforms/android-37.2`（主用）、`platforms/android-37.0` | 两者均已装并验证：`android.jar` 分别约 44 MB 与 43 MB；37.2 的 `package.xml` 里 `api-level` 为 `37.2`、`extension-level` 为 24。38.0 仍在 beta |
 | 系统镜像 | `system-images/android-37.0/google_apis_playstore/x86_64` | 已修复并验证：版本 8.0.0，`system.img` 约 2.7 GB。`android emulator create` 默认另外下载了 `system-images/android-36/google_apis_playstore/x86_64` |
-| platform-tools | 37.0.3 | 已装；`adb` 可用但未入 PATH |
+| platform-tools | 37.0.3 | 已装；`adb` 已加入用户 PATH |
 | Emulator | 37.3.10 | 已装；`android emulator list` 可正常执行（当前无 AVD） |
 | Sources | `sources/android-37.0` 2.0.0 | 已装；仓库另有 37.1、37.2 |
 | cmdline-tools | `cmdline-tools/latest` 24.0.0 | 不再需要；如需要仍可用 `android sdk install` 安装 |
-| JDK | Android Studio 自带 JBR（OpenJDK 25.0.4.1） | 版本已实测；未入 PATH，需设 `JAVA_HOME`。AGP 9.6 要求 JDK 17 以上，Gradle 9.9 支持 JVM 25 |
+| JDK | Android Studio 自带 JBR（OpenJDK 25.0.4.1） | 用户级 `JAVA_HOME` 已指向它；`java` 本身仍不在 PATH。AGP 9.5 要求 JDK 17 以上，Gradle 9.9.3 支持 JVM 25 |
 
-2026-12-20 复核：新开终端已能直接调用 `android`（1.1.17205650）与 `cmake`（4.5.2）。`java`、`javac`、`adb`、`ninja`、`gradle`、`sdkmanager` 仍不在 PATH；`adb` 位于 SDK 的 `platform-tools` 下（37.0.3）。
+2026-12-20 复核：新开终端已能直接调用 `android`（1.1.17205650）与 `cmake`（4.5.2）。`java`、`javac`、`ninja`、`gradle`、`sdkmanager` 仍不在 PATH；`adb` 已随 `platform-tools`（37.0.3）加入用户 PATH。
 
-环境变量 `ANDROID_HOME`、`ANDROID_SDK_ROOT`、`JAVA_HOME` 均未设置。CLI 自己能定位 SDK；Gradle 侧需要 `local.properties` 的 `sdk.dir` 或环境变量，JDK 需要 `JAVA_HOME`。也可用 `%USERPROFILE%\.androidrc` 固定 `--sdk`。
+环境变量：`JAVA_HOME` 已在用户级设为 `C:\Program Files\Android\Android Studio\jbr`，`platform-tools` 已追加到用户 PATH；`ANDROID_HOME`、`ANDROID_SDK_ROOT` 仍未设置。已运行的进程不继承新设的用户级变量，构建前要新开终端或在命令里显式设置。CLI 自己能定位 SDK；Gradle 侧用 `local.properties` 的 `sdk.dir`，JDK 用 `JAVA_HOME`。也可用 `%USERPROFILE%\.androidrc` 固定 `--sdk`。
 
 SDK 仓库里的平台包名带小版本号（`android-37.0`、`37.1`、`37.2`，另有 `38.0-beta`），不是整数名。
 
@@ -49,7 +49,7 @@ SDK 仓库里的平台包名带小版本号（`android-37.0`、`37.1`、`37.2`�
 | 项 | 值 | 依据 |
 | --- | --- | --- |
 | minSdk | 33（Android 13） | 用户决定 |
-| compileSdk | 37 | AGP 9.6 支持的最高 API 级别 |
+| compileSdk | 37（平台包 `platforms/android-37.2`） | AGP 9.5 支持的最高 API 级别为 37；小版本写法 `compileSdk { version = release(37) { minorApiLevel = 2 } }` 已实测，APK 报告 `compileSdkVersion 37` |
 | targetSdk | 37 | 用户决定；高于 Google Play 当前的目标 API 要求（API 36） |
 | 界面技术栈 | Jetpack Compose + Material 3 Expressive，Material You 动态取色 | Compose Material 3 1.5.0；minSdk 33 下无需版本分支 |
 | 直接启动 | 输入法服务 `android:directBootAware="true"` | 共享数据放设备加密存储，用户数据放凭据加密存储；API 24 起支持，minSdk 33 已满足 |
@@ -64,13 +64,26 @@ SDK 仓库里的平台包名带小版本号（`android-37.0`、`37.1`、`37.2`�
 | 许可 | 技能 front matter 写 `license: Complete terms in LICENSE.txt`，但安装包未附带 LICENSE 文件 | 技能不入库，`.gitignore` 忽略 `.minimax/` |
 | MCP | Android CLI 官方不提供 MCP 服务端 | 第三方 ADB 类 MCP 服务端存在，未采用 |
 
+## 构建验证（2026-12-20）
+
+| 项 | 结果 |
+| --- | --- |
+| 构建命令 | `android build 'D:\project\wIME\app?assembleDebug'`，等价于 `.\gradlew :app:assembleDebug`；两者都要 `JAVA_HOME` 指向 JBR 25.0.4.1 |
+| 结果 | BUILD SUCCESSFUL；`:app:testDebugUnitTest` 通过 |
+| APK | `app/build/outputs/apk/debug/app-debug.apk` |
+| aapt2 badging | `package com.wime.ime`、`versionCode 1`、`minSdkVersion 33`、`targetSdkVersion 37`、`compileSdkVersion 37`、`platformBuildVersionName 17`、`application-label wIME` |
+| 权限 | 只有 androidx 自动注入的 `com.wime.ime.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`（非运行时权限），无其他权限 |
+| Kotlin 目标字节码 | `jvmTarget 17`，不声明 toolchain（避免 foojay 下载 JDK 17） |
+| 主题 | `MaterialExpressiveTheme` + `MotionScheme.expressive()`，默认开启动态取色 |
+
 ## 待验证
 
 1. librime 1.19.0 与上述 librime-lua 提交是否兼容。Trime 固定的是具体提交而非发布 tag，若构建失败，改用 Trime 的 librime 提交。
-2. compileSdk 小版本写法已按官方文档确认：`compileSdk { version = release(37) { minorApiLevel = 2 } }`（文档示例为 36/1），建工程时实测。Compose 1.13 是否要求 compileSdk ≥ 37.1 仍只有第三方转述。
-3. NDK 30.0.16248370（与 Trime 一致）与 AGP 9.6 默认 28.2.13676358 的取舍，能否直接复用 Trime 的 CMake 脚本与补丁。
-4. Compose 编译器插件是否有与 Kotlin 2.5.0 匹配的版本；官方文档示例用的是 2.4.10。
-5. `android build` 是否必须设置 `JAVA_HOME`，以及它能否自动找到 Android Studio 的 JBR。
+2. compileSdk 小版本写法已实测通过：`compileSdk { version = release(37) { minorApiLevel = 2 } }`，APK 报告 `compileSdkVersion 37`；Compose 1.13 未对 37.2 提出限制（「要求 ≥ 37.1」一说未触发）。
+3. NDK 30.0.16248370（与 Trime 一致）与 AGP 9.5 默认 28.2.13676358 的取舍，能否直接复用 Trime 的 CMake 脚本与补丁。
+4. Compose 编译器插件 2.5.0 已确认存在并编译通过（官方文档示例仍写 2.4.10）。
+5. `android build` 已跑通：引用写成 `<模块目录绝对路径>?<任务名>`，即 `android build 'D:\project\wIME\app?assembleDebug'`；path 必须是文件系统路径，传 Gradle 工程路径 `:app` 会报 `Illegal char <:> at index 0`。用 `-- :app:assembleDebug` 传构建参数时，CLI 会先建成 `:app:assembleDebug`，再对根工程追加 `:assembleDebug` 而失败，且进程不退出。CLI 不会自动找 JDK，命令里要显式设置 `JAVA_HOME`。
 6. 模拟器在 Windows 上已能启动（API 36 镜像，`sys.boot_completed=1`，`android layout` 正常），但 `android emulator start --headless` 10 分钟内未返回；修好的 37.0 镜像尚未实际启动（CLI 默认选了 36）。
 7. Android 17 内存上限下的常驻内存（词库全量随包），以及是否需要映射加载。
 8. Direct Boot 实测：解锁前键盘可用、候选正确、不写用户目录，解锁后用户词库生效；以及第三方输入法在锁屏上的实际行为。
+9. 骨架里的模板文件仍带 AOSP 的 Apache-2.0 版权头（`Theme.kt` 已换成中性说明），本项目授权口径确认后统一替换。
