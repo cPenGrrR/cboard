@@ -1,7 +1,7 @@
 # Cboard CI：Linux runner 上用 Android CLI 装 SDK，再用仓库 wrapper 构建。
 # 状态：M1。Java/Kotlin 构建与单元测试已实跑通过（#1、#2）；
 # 原生构建（librime + librime-lua，Boost 在配置阶段按 SHA256 下载）已实跑通过（#4）；
-# APK 校验步骤（原生库与权限）随 JNI 会话接口一起加入，待首次实跑确认。
+# APK 校验步骤（原生库与权限）随 JNI 会话接口一起加入，已实跑通过（#7）。
 name: build
 
 on:
