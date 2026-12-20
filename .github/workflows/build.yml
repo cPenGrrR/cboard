@@ -1,4 +1,4 @@
-# wIME CI：Linux runner 上用 Android CLI 装 SDK，再用仓库 wrapper 构建。
+# Cboard CI：Linux runner 上用 Android CLI 装 SDK，再用仓库 wrapper 构建。
 # 状态：M0 骨架，尚未在 GitHub 上实跑（仓库当前没有远端）。
 # 原生构建与词库预编译在 M1 接入。
 name: build
@@ -40,5 +40,5 @@ jobs:
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
-          name: wIME-debug-apk
+          name: cboard-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk

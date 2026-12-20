@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 wIME contributors
+// Copyright (C) 2026 Cboard contributors
 //
-// wIME：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
+// Cboard：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
 // 授权全文见仓库根目录 LICENSE。
 
 package com.wime.ime.ui.main
@@ -31,7 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.wime.ime.R
 import com.wime.ime.data.DefaultDataRepository
-import com.wime.ime.ui.theme.WIMETheme
+import com.wime.ime.ui.theme.CboardTheme
 
 @Composable
 fun MainScreen(
@@ -106,6 +106,6 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun MainScreenPreview() {
-  WIMETheme { MainScreen(listOf("Android")) }
+  CboardTheme { MainScreen(listOf("Android")) }
 }
 

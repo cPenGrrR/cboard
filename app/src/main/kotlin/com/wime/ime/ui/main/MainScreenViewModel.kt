@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 wIME contributors
+// Copyright (C) 2026 Cboard contributors
 //
-// wIME：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
+// Cboard：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
 // 授权全文见仓库根目录 LICENSE。
 
 package com.wime.ime.ui.main

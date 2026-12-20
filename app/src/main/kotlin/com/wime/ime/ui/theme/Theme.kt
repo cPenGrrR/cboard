@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 wIME contributors
+// Copyright (C) 2026 Cboard contributors
 //
-// wIME：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
+// Cboard：Android 简体中文拼音输入法（全离线，librime + rime-ice）。
 // 授权全文见仓库根目录 LICENSE。
 //
 // 主题：Material 3 Expressive + Material You 动态取色。
@@ -36,7 +36,7 @@ private val LightColorScheme = lightColorScheme(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun WIMETheme(
+fun CboardTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
   // Material You：默认跟随系统壁纸取色
   dynamicColor: Boolean = true,

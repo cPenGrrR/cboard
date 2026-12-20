@@ -1,9 +1,9 @@
-# wIME 项目计划
+# Cboard 项目计划
 
-> 版本：v6.3（2026-12-20）
+> 版本：v6.4（2026-12-20）
 > 状态：范围与路线已确认，M0 收尾中。工具链入口为 Android CLI；平台基线 minSdk 33、compileSdk/targetSdk 37；设计语言为 Material 3 Expressive；支持 Direct Boot。
 > 依据：工作目录为空（非 Git 仓库），本计划从零搭建。
-> 变更：v6 并入 Direct Boot 双存储方案与 Material 3 Expressive 设计语言；v6.1 记录 SDK 组件装齐与验证结果；v6.2 记录工程骨架与首次构建结果；v6.3 记录授权口径、版本锁文件与许可核对结果，见文末变更记录。
+> 变更：v6 并入 Direct Boot 双存储方案与 Material 3 Expressive 设计语言；v6.1 记录 SDK 组件装齐与验证结果；v6.2 记录工程骨架与首次构建结果；v6.3 记录授权口径、版本锁文件与许可核对结果；v6.4 记录项目改名为 Cboard，见文末变更记录。
 
 ## 1. 目标与范围
 
@@ -106,7 +106,7 @@
 ### 3.2 建议目录结构
 
 ```
-wIME/
+Cboard/
 ├─ app/                     Android 应用（IME 服务、键盘 UI、设置）
 ├─ native/                  JNI 桥 + CMake 构建脚本
 ├─ third_party/librime/     固定版本的 librime、librime-lua 及依赖
@@ -175,7 +175,7 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 - SDK 组件（2026-12-20 已装齐并验证）：`build-tools/37.0.0`、`ndk/30.0.16248370`、`cmake/4.1.2`、`platforms/android-37.2`、`platforms/android-37.0`（原坏安装已修复）、`system-images/android-37.0/google_apis_playstore/x86_64`（原坏安装已修复）。`android sdk list` 不再出现 `unknown ->`；aapt2 2.20、NDK clang 21.0.0、SDK CMake 4.1.2 与 ninja 1.12.1 均可用。`apksigner` 仍需 `JAVA_HOME`。compileSdk 小版本写法见第 8 节。
 - JDK：`android` 没有 JDK 管理命令，Gradle 需要 `JAVA_HOME`。Android Studio 自带 JBR 已实测为 OpenJDK 25.0.4.1；AGP 9.5 要求 JDK 17 以上，Gradle 9.9.3 可在 JVM 17–27 上运行，因此直接用 JBR，不必另装 JDK 21。用户级 `JAVA_HOME` 已指向 JBR（已运行的进程不继承，需新开终端或在命令里显式设置），`apksigner` 已验证可用。
 - 环境变量：`JAVA_HOME` 已设（用户级），`platform-tools` 已入用户 PATH；`ANDROID_HOME` / `ANDROID_SDK_ROOT` 仍未设置。CLI 自己能定位 SDK（`android info`），Gradle 侧用 `local.properties` 的 `sdk.dir`；也可以用 `%USERPROFILE%\.androidrc` 固定 `--sdk`。
-- Git 仓库已初始化并有首次提交。Gradle 工程骨架已建：`android create empty-activity` 生成后复制进仓库根，包名 `com.wime.ime`、应用名 wIME、minSdk 33；构建栈实测为 AGP 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00、build-tools 37.0.0、`compileSdk { version = release(37) { minorApiLevel = 2 } }`；`.\gradlew :app:assembleDebug` 与 `:app:testDebugUnitTest` 均通过。AGP 9.6.0 尚未发布稳定版（仓库最新为 9.6.0-rc01），故用稳定版 9.5.3，它支持的最高 API 级别为 37。CI 骨架已写入 `.github/workflows/build.yml`（Linux runner 用官方 `install.sh` 装 Android CLI、`android sdk install` 装 SDK、仓库 wrapper 构建与单元测试），尚未在 GitHub 上实跑（仓库当前没有远端）；原生构建与词库预编译在 M1 接入。
+- Git 仓库已初始化并有首次提交。Gradle 工程骨架已建：`android create empty-activity` 生成后复制进仓库根，包名 `com.wime.ime`、应用名 Cboard、minSdk 33；构建栈实测为 AGP 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00、build-tools 37.0.0、`compileSdk { version = release(37) { minorApiLevel = 2 } }`；`.\gradlew :app:assembleDebug` 与 `:app:testDebugUnitTest` 均通过。AGP 9.6.0 尚未发布稳定版（仓库最新为 9.6.0-rc01），故用稳定版 9.5.3，它支持的最高 API 级别为 37。CI 骨架已写入 `.github/workflows/build.yml`（Linux runner 用官方 `install.sh` 装 Android CLI、`android sdk install` 装 SDK、仓库 wrapper 构建与单元测试），尚未在 GitHub 上实跑（仓库当前没有远端）；原生构建与词库预编译在 M1 接入。
 - 固定第三方版本（已做）：`third_party/versions.lock` 固定 librime（tag `1.19.0`，提交 `49c36d6d1b637962900ac0be4e9fc78b5c09ef33`）、librime-lua 提交、librime-lua thirdparty 分支提交、rime-ice 提交；四个引用已于 2026-12-20 通过 GitHub API 核对存在。
 - 建立 GPL-3.0 基线（已做）：`LICENSE`、`THIRD_PARTY_NOTICES.md` 已建；本项目授权定为 GPL-3.0-or-later，源文件头已写入 SPDX 标识；上游许可已核对 librime、librime-lua、Lua 运行时与 Trime 四项，其余组件待 M1 固定版本后核对；修改说明文档待 M1。
 - Agent 技能：`android skills add` 已装 10 个官方技能到 `.minimax/skills/`（不入库，见 3.4）。
@@ -324,8 +324,8 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 
 ## 8. 待你确认
 
-1. **本项目自身授权**（已定）：GPL-3.0-or-later。仓库 `LICENSE` 是 GPLv3 全文，源文件头写 SPDX 标识；版权人署名暂用 `wIME contributors`，确定具体署名后替换。
-2. **包名与品牌名**（已定）：`com.wime.ime`，应用名 wIME；已写入 `applicationId` 与 `namespace`。
+1. **本项目自身授权**（已定）：GPL-3.0-or-later。仓库 `LICENSE` 是 GPLv3 全文，源文件头写 SPDX 标识；版权人署名暂用 `Cboard contributors`，确定具体署名后替换。
+2. **包名与品牌名**（已定）：`com.wime.ime`，应用名 Cboard；已写入 `applicationId` 与 `namespace`。
 3. **人力与工期假设**：以上按 1 人全职估算，是否符合实际。
 4. **compileSdk 平台小版本**（已实测）：用 `platforms/android-37.2`，写法 `compileSdk { version = release(37) { minorApiLevel = 2 } }` 构建通过，APK 报告 `compileSdkVersion 37`；Compose 1.13 未对 37.2 提出限制。
 5. **解锁前可用的设置项范围**：键盘布局、主题、按键音等放设备加密存储，词库管理与导入导出放凭据加密存储，是否还要再细分。
@@ -364,7 +364,8 @@ rime-ice 仓库中的主要内容（源文件大小为 GitHub API 报告值）�
 
 ## 变更记录
 
-- **v6.3（2026-12-20）**：授权口径定为 GPL-3.0-or-later，源文件头统一写入 SPDX 标识（版权人署名暂用 `wIME contributors`）；新增 `third_party/versions.lock` 固定 librime / librime-lua / rime-ice 的不可变引用（四个引用已核对存在）；上游许可核对完成四项（librime 1.19.0 与 librime-lua 固定提交均为 BSD-3-Clause，thirdparty 分支的 Lua 5.4.9 为 MIT，Trime 为 GPLv3）；新增 GitHub Actions 骨架（尚未实跑）。工期不变。
+- **v6.4（2026-12-20）**：项目名由 wIME 改为 Cboard——`rootProject.name`、应用名、主题函数 `CboardTheme`、`Theme.Cboard` 样式、源文件头与文档标题同步；包名 `com.wime.ime` 与仓库目录名未改（不在本次范围内）。工期不变。
+- **v6.3（2026-12-20）：授权口径定为 GPL-3.0-or-later，源文件头统一写入 SPDX 标识（版权人署名暂用 `wIME contributors`）；新增 `third_party/versions.lock` 固定 librime / librime-lua / rime-ice 的不可变引用（四个引用已核对存在）；上游许可核对完成四项（librime 1.19.0 与 librime-lua 固定提交均为 BSD-3-Clause，thirdparty 分支的 Lua 5.4.9 为 MIT，Trime 为 GPLv3）；新增 GitHub Actions 骨架（尚未实跑）。工期不变。
 - **v6.2（2026-12-20）**：工程骨架落地并首次构建通过——包名 `com.wime.ime`、应用名 wIME、minSdk 33、targetSdk 37、平台 `platforms/android-37.2`；构建栈改为 AGP 9.5.3（9.6.0 尚未发布稳定版）、Gradle 9.9.3、Kotlin 2.5.0、Compose BOM 2026.12.00；主题改用 `MaterialExpressiveTheme` + `MotionScheme.expressive()`，默认开启动态取色；`JAVA_HOME` 已设、`apksigner` 可用；第 8 节包名与 compileSdk 两项已定。工期不变。
 - **v6.1（2026-12-20）**：SDK 组件装齐并验证（build-tools 37.0.0、NDK 30.0.16248370、SDK CMake 4.1.2、平台 37.0 与 37.2、系统镜像），`android sdk list` 不再出现坏安装；确认 compileSdk 小版本写法 `compileSdk { version = release(37) { minorApiLevel = 2 } }`；模拟器在 Windows 上可启动（API 36 镜像），但 `android emulator start --headless` 未在 10 分钟内返回。
 - **v6（2026-12-20）**：新增 Direct Boot 支持——输入法服务声明 `directBootAware`，共享数据放设备加密存储、用户数据放凭据加密存储，解锁前只读共享数据且不学习，解锁后切换用户目录；设计语言定为 Material 3 Expressive + Material You 动态取色（Compose Material 3 1.5.0 已稳定，Material 2 停止维护）；平台改用 `platforms/android-37.2`；M1/M2/M4/M5/M6 增补对应任务，风险表新增双存储与 Expressive 实验 API 两条。工期不变。

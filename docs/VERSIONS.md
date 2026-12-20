@@ -73,7 +73,7 @@ SDK 仓库里的平台包名带小版本号（`android-37.0`、`37.1`、`37.2`�
 | 构建命令 | `android build 'D:\project\wIME\app?assembleDebug'`，等价于 `.\gradlew :app:assembleDebug`；两者都要 `JAVA_HOME` 指向 JBR 25.0.4.1 |
 | 结果 | BUILD SUCCESSFUL；`:app:testDebugUnitTest` 通过 |
 | APK | `app/build/outputs/apk/debug/app-debug.apk` |
-| aapt2 badging | `package com.wime.ime`、`versionCode 1`、`minSdkVersion 33`、`targetSdkVersion 37`、`compileSdkVersion 37`、`platformBuildVersionName 17`、`application-label wIME` |
+| aapt2 badging | `package com.wime.ime`、`versionCode 1`、`minSdkVersion 33`、`targetSdkVersion 37`、`compileSdkVersion 37`、`platformBuildVersionName 17`、`application-label Cboard` |
 | 权限 | 只有 androidx 自动注入的 `com.wime.ime.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`（非运行时权限），无其他权限 |
 | Kotlin 目标字节码 | `jvmTarget 17`，不声明 toolchain（避免 foojay 下载 JDK 17） |
 | 主题 | `MaterialExpressiveTheme` + `MotionScheme.expressive()`，默认开启动态取色 |
