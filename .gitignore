@@ -1,0 +1,24 @@
+# Gradle / Android
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+.cxx/
+*.iml
+.idea/
+
+# 原生构建产物
+native/build/
+third_party/**/build/
+
+# 数据预编译产物
+data/build/
+
+# Agent 技能（Android 官方技能，不入库）
+.minimax/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.swp
